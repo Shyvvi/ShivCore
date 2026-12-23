@@ -4,7 +4,6 @@ import net.shyvv.shivCore.ShivCore;
 import net.shyvv.shivCore.entities.behavior.BehaviorController;
 import net.shyvv.shivCore.util.EntityManager;
 import net.shyvv.shivCore.util.EntityUtil;
-import net.shyvv.shivCore.util.MiscUtil;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
@@ -16,7 +15,6 @@ import org.bukkit.event.Listener;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
-import org.jetbrains.annotations.ApiStatus;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -27,7 +25,8 @@ public abstract class AbstractTickingEntity<T extends Entity> implements Listene
     final String entityID;
     BehaviorController behaviorController;
 
-    private final NamespacedKey ownerKey = new NamespacedKey(ShivCore.getInstance(), "OWNER");
+    private final String OWNER_KEY_STRING = "OWNER";
+    private final NamespacedKey OWNER_KEY = new NamespacedKey(ShivCore.getInstance(), OWNER_KEY_STRING);
 
     public AbstractTickingEntity(EntityType baseEntity, String entityID, BehaviorController behaviorController) {
         this.entityID = entityID;
@@ -66,40 +65,36 @@ public abstract class AbstractTickingEntity<T extends Entity> implements Listene
     }
 
     public boolean isOwner(Entity entity, Entity owner) {
-        if(entity != null && owner != null && entity.getPersistentDataContainer().has(ownerKey)) {
-            return owner.getUniqueId().toString().equals(entity.getPersistentDataContainer().get(ownerKey, PersistentDataType.STRING));
+        if(entity != null && owner != null && entity.getPersistentDataContainer().has(OWNER_KEY)) {
+            return owner.getUniqueId().toString().equals(entity.getPersistentDataContainer().get(OWNER_KEY, PersistentDataType.STRING));
         }
         return false;
     }
 
     public void setOwner(Entity entity, Entity owner) {
-        entity.getPersistentDataContainer().set(ownerKey, PersistentDataType.STRING, owner.getUniqueId().toString());
+        EntityUtil.setString(entity, owner.getUniqueId().toString(), OWNER_KEY_STRING);
     }
 
-    private <R extends Entity> Entity getOwner(Entity entity, Class<R> ownerEntityClass, boolean ownerIsPlayer) {
-        if(entity.getPersistentDataContainer().has(ownerKey)) {
-            if(ownerIsPlayer) {
-                for(Player e : entity.getWorld().getPlayers()) {
-                    if(isOwner(entity, e)) {
-                        return e;
-                    }
-                }
-            } else {
-                for(Entity e : entity.getWorld().getEntitiesByClass(ownerEntityClass)) {
-                    if(isOwner(entity, e)) {
-                        return e;
-                    }
-                }
-            }
+    public Entity getOwner(Entity entity) {
+        String uuid = EntityUtil.getString(entity, OWNER_KEY_STRING);
+        if(uuid != null && !uuid.isBlank()) {
+            return entity.getWorld().getEntity(UUID.fromString(uuid));
         }
         return null;
     }
-    public <R extends Entity> Entity getOwner(Entity entity, Class<R> ownerEntityClass) {
-        return getOwner(entity, ownerEntityClass, false);
+
+    public Player getPlayerOwner(Entity entity) {
+        Entity o = getOwner(entity);
+        if(o instanceof Player p) return p;
+        return null;
     }
-    public Player getOwner(Entity entity) {
-        return (Player) getOwner(entity, null, true);
-    }
+
+//    public <R extends Entity> Entity getOwner(Entity entity, Class<R> ownerEntityClass) {
+//        return getOwner(entity, ownerEntityClass, false);
+//    }
+//    public Player getOwner(Entity entity) {
+//        return (Player) getOwner(entity, null, true);
+//    }
 
     public Collection<Entity> getOwnedEntities(Entity owner, Location loc, double searchDistance) {
         Collection<Entity> collection = new ArrayList<>();
