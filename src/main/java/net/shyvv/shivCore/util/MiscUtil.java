@@ -149,6 +149,20 @@ public class MiscUtil {
         return getRelativeLocation(loc, forward, right, up, 0, 0);
     }
 
+    public static Vector2d directionToYawPitch(Vector dir) {
+        double x = dir.getX();
+        double y = dir.getY();
+        double z = dir.getZ();
+        double horizontalSq = x * x + z * z;
+        if (horizontalSq + y * y < 1.0e-12) {
+            return new Vector2d(0.0, 0.0);
+        }
+        double yaw = Math.toDegrees(Math.atan2(-x, z));
+        double pitch = Math.toDegrees(-Math.atan2(y, Math.sqrt(horizontalSq)));
+        return new Vector2d(yaw, pitch);
+    }
+
+
     public static Vector getRelativeVector(double forward, double right, double up, float setYaw, float setPitch) {
         double yawRad = Math.toRadians(setYaw);
         double pitchRad = Math.toRadians(setPitch);

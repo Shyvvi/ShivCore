@@ -20,6 +20,7 @@ public class DamageListener implements Listener {
     public void deathEvent(PlayerDeathEvent e) {
         Player player = e.getPlayer();
         int storedTypeInt = EntityUtil.getInt(player, "customDamageType");
+        EntityUtil.setInt(player, -1, "customDamageType");
         if (storedTypeInt > 0) {
             int realIndex = storedTypeInt - 1;
 
@@ -30,6 +31,6 @@ public class DamageListener implements Listener {
                 }
             }
         }
-        EntityUtil.setInt(player, 0, "customDamageType");
+
     }
 }
